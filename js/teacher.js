@@ -73,7 +73,7 @@ function openStudentProfile(studentId) {
   document.getElementById("profileGroup").textContent = group ? group.name : "-";
   document.getElementById("profileLogin").textContent = student.login;
 
-  // Заполняет предметы и оценки студента
+  // Заполняет предметы и оценки студента с выпадающими списками
   const profileSubjectsTable = document.getElementById("profileSubjectsTable");
   if (profileSubjectsTable) {
     profileSubjectsTable.innerHTML = subjects
@@ -81,11 +81,19 @@ function openStudentProfile(studentId) {
         const gradeRecord = grades.find(
           (g) => g.studentId === student.id && g.subjectId === s.id
         );
-        const grade = gradeRecord ? gradeRecord.grade : "-";
+        const currentGrade = gradeRecord ? gradeRecord.grade : "";
         return `
           <tr>
             <td>${escapeHtml(s.name)}</td>
-            <td>${grade}</td>
+            <td>
+              <select id="grade_${s.id}" onchange="saveGradeFromProfile(${student.id}, ${s.id})" style="padding: 0.25rem;">
+                <option value="">-</option>
+                <option value="5" ${currentGrade === 5 ? "selected" : ""}>5 (Отлично)</option>
+                <option value="4" ${currentGrade === 4 ? "selected" : ""}>4 (Хорошо)</option>
+                <option value="3" ${currentGrade === 3 ? "selected" : ""}>3 (Удовл.)</option>
+                <option value="2" ${currentGrade === 2 ? "selected" : ""}>2 (Неуд.)</option>
+              </select>
+            </td>
           </tr>
         `;
       })
@@ -94,6 +102,62 @@ function openStudentProfile(studentId) {
 
   // Показывает модальное окно
   showModal("studentProfileModal");
+}
+
+/**
+ * Сохраняет оценку студента по предмету
+ * Вызывается сразу при выборе оценки в выпадающем списке
+ * @param {number} studentId - ID студента
+ * @param {number} subjectId - ID предмета
+ */
+function saveGradeFromProfile(studentId, subjectId) {
+  const gradeSelect = document.getElementById(`grade_${subjectId}`);
+  if (!gradeSelect) return;
+
+  const gradeValue = gradeSelect.value;
+
+  // Если оценка пустая, удаляем оценку
+  if (!gradeValue) {
+    let grades = getGrades();
+    grades = grades.filter(
+      (g) => !(g.studentId === studentId && g.subjectId === subjectId)
+    );
+    saveGrades(grades);
+    showAlert("Оценка удалена", "success");
+    return;
+  }
+
+  const grade = parseInt(gradeValue);
+
+  // Валидирует оценку
+  if (grade < 2 || grade > 5) {
+    showAlert("Некорректная оценка", "error");
+    return;
+  }
+
+  let grades = getGrades();
+  const existingIndex = grades.findIndex(
+    (g) => g.studentId === studentId && g.subjectId === subjectId
+  );
+
+  // Создает новую оценку или обновляет существующую
+  const newGrade = {
+    id:
+      existingIndex >= 0 ? grades[existingIndex].id : getNextGradeId(),
+    studentId: parseInt(studentId),
+    subjectId: parseInt(subjectId),
+    grade: grade,
+    date: new Date().toISOString(),
+  };
+
+  if (existingIndex >= 0) {
+    grades[existingIndex] = newGrade;
+  } else {
+    grades.push(newGrade);
+  }
+
+  saveGrades(grades);
+  showAlert("Оценка сохранена", "success");
 }
 
 /**
