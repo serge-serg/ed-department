@@ -96,7 +96,6 @@
                     <tr>
                         <th>ID</th>
                         <th>Название</th>
-                        <th>Преподаватель</th>
                         <th>Часы/Кредиты</th>
                         <th>Действия</th>
                     </tr>
@@ -157,10 +156,6 @@
                     <input type="text" id="newSubjectName" required>
                 </div>
                 <div class="form-group">
-                    <label>Преподаватель</label>
-                    <select id="newSubjectTeacher" required></select>
-                </div>
-                <div class="form-group">
                     <label>Часы</label>
                     <input type="number" id="newSubjectHours" required>
                 </div>
@@ -170,6 +165,38 @@
                 </div>
                 <button type="submit" class="btn">Сохранить</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля преподавателя -->
+    <div id="teacherProfileModal" class="modal">
+        <div class="modal-content" style="max-width: 700px">
+            <span class="close" onclick="closeTeacherProfile()">&times;</span>
+            <h2 id="profileTeacherName">Профиль преподавателя</h2>
+
+            <div style="margin-bottom: 2rem">
+                <h3>Личная информация</h3>
+                <p><strong>ФИО:</strong> <span id="profileTeacherFullName">-</span></p>
+                <p><strong>Кафедра:</strong> <span id="profileTeacherDept">-</span></p>
+                <p><strong>Логин:</strong> <span id="profileTeacherLogin">-</span></p>
+            </div>
+
+            <div style="margin-bottom: 2rem">
+                <h3>Назначение предметов</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Назначен</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profileTeacherSubjectsTable"></tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end">
+                <button class="btn" onclick="closeTeacherProfile()">Закрыть</button>
+            </div>
         </div>
     </div>
 

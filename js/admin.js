@@ -250,6 +250,7 @@ function handleAddStudent(e) {
 /**
  * Отображает список статичных преподавателей
  * Преподаватели хранятся в отдельном массиве Teachers (не редактируются из панели)
+ * Имена преподавателей кликабельны и ведут на профиль
  */
 function renderTeachers() {
     const tbody = document.getElementById('teachersTable');
@@ -258,11 +259,94 @@ function renderTeachers() {
     tbody.innerHTML = Teachers.map(t => `
         <tr>
             <td>${t.id}</td>
-            <td>${escapeHtml(t.name)}</td>
+            <td><a href="#" onclick="openTeacherProfile(${t.id}); return false;">${escapeHtml(t.name)}</a></td>
             <td>${escapeHtml(t.department || '-')}</td>
             <td>${escapeHtml(t.login)}</td>
         </tr>
     `).join('');
+}
+
+/**
+ * Открывает профиль преподавателя и отображает все его данные
+ * Показывает таблицу всех предметов с чекбоксами для назначения
+ * @param {number} teacherId - ID преподавателя
+ */
+function openTeacherProfile(teacherId) {
+    const teacher = Teachers.find(t => t.id === teacherId);
+    if (!teacher) {
+        showAlert('Преподаватель не найден', 'error');
+        return;
+    }
+
+    const subjects = getSubjects();
+
+    // Заполняет личную информацию преподавателя
+    document.getElementById('profileTeacherName').textContent = teacher.name;
+    document.getElementById('profileTeacherFullName').textContent = teacher.name;
+    document.getElementById('profileTeacherDept').textContent = teacher.department || '-';
+    document.getElementById('profileTeacherLogin').textContent = teacher.login;
+
+    // Заполняет таблицу предметов с чекбоксами
+    const profileTeacherSubjectsTable = document.getElementById('profileTeacherSubjectsTable');
+    if (profileTeacherSubjectsTable) {
+        profileTeacherSubjectsTable.innerHTML = subjects
+            .map(s => {
+                const isAssigned = s.teacherId === teacher.id;
+                return `
+                    <tr>
+                        <td>${escapeHtml(s.name)}</td>
+                        <td>
+                            <input 
+                                type="checkbox" 
+                                ${isAssigned ? 'checked' : ''} 
+                                onchange="updateTeacherSubject(${teacher.id}, ${s.id}, this.checked)"
+                                style="width: 18px; height: 18px; cursor: pointer;">
+                        </td>
+                    </tr>
+                `;
+            })
+            .join('');
+    }
+
+    // Показывает модальное окно
+    showModal('teacherProfileModal');
+}
+
+/**
+ * Закрывает профиль преподавателя
+ */
+function closeTeacherProfile() {
+    closeModal('teacherProfileModal');
+}
+
+/**
+ * Обновляет назначение предмета преподавателю
+ * При отмечении чекбокса - назначает предмет, при снятии - удаляет назначение
+ * @param {number} teacherId - ID преподавателя
+ * @param {number} subjectId - ID предмета
+ * @param {boolean} isChecked - отмечен ли чекбокс
+ */
+function updateTeacherSubject(teacherId, subjectId, isChecked) {
+    const subjects = getSubjects();
+    const subject = subjects.find(s => s.id === subjectId);
+    
+    if (!subject) {
+        showAlert('Предмет не найден', 'error');
+        return;
+    }
+
+    if (isChecked) {
+        // Назначаем предмет преподавателю
+        subject.teacherId = teacherId;
+        showAlert('Предмет назначен', 'success');
+    } else {
+        // Удаляем назначение (устанавливаем teacherId в null или 0)
+        subject.teacherId = null;
+        showAlert('Предмет удален из назначения', 'success');
+    }
+
+    saveSubjects(subjects);
+    renderSubjects(); // Обновляем таблицу предметов на главной странице
 }
 
 /**
@@ -273,17 +357,10 @@ function renderTeachers() {
  * Открывает модальное окно для добавления предмета
  * Заполняет список преподавателей, которым назначены предметы
  */
+/**
+ * Открывает модальное окно для добавления предмета
+ */
 function showAddSubjectModal() {
-    
-    const select = document.getElementById('newSubjectTeacher');
-    if (!select || !Teachers) return;
-    
-    if (Teachers.length === 0) {
-        showAlert('Сначала создайте преподавателя', 'error');
-        return;
-    }
-    
-    select.innerHTML = Teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
     showModal('addSubjectModal');
 }
 
@@ -298,12 +375,10 @@ function renderSubjects() {
     if (!tbody) return;
     
     tbody.innerHTML = subjects.map(s => {
-        const teacher = Teachers ? Teachers.find(t => t.id == s.teacherId) : null;
         return `
             <tr>
                 <td>${s.id}</td>
                 <td>${escapeHtml(s.name)}</td>
-                <td>${escapeHtml(teacher ? teacher.name : '-')}</td>
                 <td>${parseInt(s.hours) || 0}ч / ${parseInt(s.credits) || 0}кр</td>
                 <td><button class="btn btn-danger btn-sm" onclick="adminDeleteSubject(${s.id})">Удалить</button></td>
             </tr>
@@ -319,12 +394,13 @@ function renderSubjects() {
 function handleAddSubject(e) {
     e.preventDefault();
     const name = document.getElementById('newSubjectName').value.trim();
-    const teacherId = parseInt(document.getElementById('newSubjectTeacher').value);
-    const hours = parseInt(document.getElementById('newSubjectHours').value);
-    const credits = parseInt(document.getElementById('newSubjectCredits').value);
+    const hoursInput = document.getElementById('newSubjectHours').value.trim();
+    const creditsInput = document.getElementById('newSubjectCredits').value.trim();
+    const hours = parseInt(hoursInput);
+    const credits = parseInt(creditsInput);
     
-    if (!name || !teacherId || !hours || !credits) {
-        showAlert('Заполните все поля', 'error');
+    if (!name || !hoursInput || !creditsInput || isNaN(hours) || isNaN(credits)) {
+        showAlert('Заполните все поля корректно', 'error');
         return;
     }
     
@@ -333,17 +409,11 @@ function handleAddSubject(e) {
         return;
     }
     
-    // Проверяет существование преподавателя
-    if (!Teachers || !Teachers.some(t => t.id === teacherId)) {
-        showAlert('Выбранный преподаватель не существует', 'error');
-        return;
-    }
-    
     const subjects = getSubjects();
     subjects.push({
         id: getNextSubjectId(),
         name,
-        teacherId,
+        teacherId: null,
         hours,
         credits
     });
@@ -351,7 +421,6 @@ function handleAddSubject(e) {
     
     // Очищает форму
     document.getElementById('newSubjectName').value = '';
-    document.getElementById('newSubjectTeacher').value = '';
     document.getElementById('newSubjectHours').value = '';
     document.getElementById('newSubjectCredits').value = '';
     
