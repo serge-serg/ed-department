@@ -66,7 +66,15 @@ function loadGrades() {
     
     // Заполняет таблицу предметами и оценками
     tbody.innerHTML = subjects.map(s => {
-        const teacher = users.find(u => u.id == s.teacherId);
+        // Получает список преподавателей для предмета
+        const teacherIds = s.teacherIds && s.teacherIds.length > 0 ? s.teacherIds : [];
+        const teacherNames = teacherIds
+            .map(id => {
+                const user = users.find(u => u.id === id);
+                return user ? user.name : 'Неизвестен';
+            })
+            .join(', ');
+        
         const gradeRecord = grades.find(g => g.studentId === currentUser.id && g.subjectId === s.id);
         const grade = gradeRecord ? gradeRecord.grade : '-';
         
@@ -80,7 +88,7 @@ function loadGrades() {
         return `
             <tr>
                 <td>${escapeHtml(s.name)}</td>
-                <td>${escapeHtml(teacher ? teacher.name : '-')}</td>
+                <td>${escapeHtml(teacherNames || '-')}</td>
                 <td>${parseInt(s.hours) || 0}ч / ${parseInt(s.credits) || 0}кр</td>
                 <td style="${gradeStyle}">${grade}</td>
             </tr>

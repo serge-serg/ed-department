@@ -168,6 +168,38 @@
         </div>
     </div>
 
+    <!-- Модальное окно профиля предмета -->
+    <div id="subjectProfileModal" class="modal">
+        <div class="modal-content" style="max-width: 700px">
+            <span class="close" onclick="closeSubjectProfile()">&times;</span>
+            <h2 id="profileSubjectName">Профиль предмета</h2>
+
+            <div style="margin-bottom: 2rem">
+                <h3>Информация о предмете</h3>
+                <p><strong>Название:</strong> <span id="profileSubjectTitle">-</span></p>
+                <p><strong>Часы:</strong> <span id="profileSubjectHours">-</span></p>
+                <p><strong>Кредиты:</strong> <span id="profileSubjectCredits">-</span></p>
+            </div>
+
+            <div style="margin-bottom: 2rem">
+                <h3>Назначение преподавателей</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Преподаватель</th>
+                            <th>Назначен</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profileSubjectTeachersTable"></tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end">
+                <button class="btn" onclick="closeSubjectProfile()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Модальное окно профиля преподавателя -->
     <div id="teacherProfileModal" class="modal">
         <div class="modal-content" style="max-width: 700px">
