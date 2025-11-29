@@ -3,73 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вход | АИС "Учебная часть"</title>
+    <title>Вход - Учебная часть</title>
     <link rel="stylesheet" href="css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="login-page">
-        <div class="card login-card">
-            <div class="brand-logo">🎓 АИС</div>
-            <div class="brand-subtitle">Учебная часть</div>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <h1 class="logo">🎓 Учебная часть</h1>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div style="max-width: 400px; margin: 50px auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">Вход в систему</h2>
             
             <form id="loginForm">
-                <div class="input-group">
+                <div class="form-group">
                     <label for="login">Логин</label>
-                    <input type="text" id="login" class="input-control" placeholder="Введите логин" required>
+                    <input type="text" id="login" required placeholder="Введите логин">
                 </div>
-                
-                <div class="input-group">
+                <div class="form-group">
                     <label for="password">Пароль</label>
-                    <input type="password" id="password" class="input-control" placeholder="Введите пароль" required>
+                    <input type="password" id="password" required placeholder="Введите пароль">
                 </div>
-
-                <div id="errorMessage" class="mb-4" style="color: var(--danger-color); font-size: 0.875rem; display: none;">
-                    Неверный логин или пароль
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+                <button type="submit" class="btn" style="width: 100%;">Войти</button>
             </form>
 
-            <div class="mt-4" style="text-align: center; font-size: 0.75rem; color: var(--text-light);">
-                <p>Для входа администратора: admin / admin</p>
+            <div id="alertContainer" style="margin-top: 1rem;"></div>
+
+            <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 4px; font-size: 0.9rem;">
+                <p><strong>Демо-доступ:</strong></p>
+                <ul style="padding-left: 1.2rem;">
+                    <li>Админ: admin / 123</li>
+                    <li>Преподаватель: teacher / 123</li>
+                    <li>Студент: student / 123</li>
+                </ul>
             </div>
         </div>
     </div>
 
-    <script type="module">
-        import { Auth } from './js/auth.js';
-        import { Storage } from './js/storage.js';
+    <script src="js/data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initDatabase();
+        });
 
-        // Initialize data on load
-        Storage.init();
-
-        // Check if already logged in
-        const user = Auth.getCurrentUser();
-        if (user) {
-            if (user.role === 'admin') window.location.href = 'admin.html';
-            else if (user.role === 'teacher') window.location.href = 'teacher.html';
-            else if (user.role === 'student') window.location.href = 'student.html';
-        }
-
-        const loginForm = document.getElementById('loginForm');
-        const errorMessage = document.getElementById('errorMessage');
-
-        loginForm.addEventListener('submit', (e) => {
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const login = document.getElementById('login').value;
-            const password = document.getElementById('password').value;
+            const loginInput = document.getElementById('login').value;
+            const passwordInput = document.getElementById('password').value;
 
-            const user = Auth.login(login, password);
+            const users = getUsers();
+            const user = users.find(u => u.login === loginInput && u.password === passwordInput);
 
             if (user) {
-                if (user.role === 'admin') window.location.href = 'admin.html';
-                else if (user.role === 'teacher') window.location.href = 'teacher.html';
-                else if (user.role === 'student') window.location.href = 'student.html';
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+                
+                switch(user.role) {
+                    case 'admin':
+                        window.location.href = 'admin.html';
+                        break;
+                    case 'teacher':
+                        window.location.href = 'teacher.html';
+                        break;
+                    case 'student':
+                        window.location.href = 'student.html';
+                        break;
+                    default:
+                        showAlert('Неизвестная роль пользователя', 'error');
+                }
             } else {
-                errorMessage.style.display = 'block';
+                showAlert('Неверный логин или пароль', 'error');
             }
         });
     </script>

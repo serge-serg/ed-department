@@ -1,113 +1,71 @@
-import { Auth } from './auth.js';
-import { Storage } from './storage.js';
+// Student Panel Logic
 
-// Check Auth
-const currentUser = Auth.checkAuth('student');
-if (currentUser) {
-    document.getElementById('userName').textContent = currentUser.name;
-}
+let currentUser = null;
 
-// Logout
-document.getElementById('logoutBtn').addEventListener('click', () => Auth.logout());
-
-// Tab Switching
-const tabs = document.querySelectorAll('.nav-link');
-const contents = document.querySelectorAll('.tab-content');
-
-tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        contents.forEach(c => c.classList.add('hidden'));
-        
-        tab.classList.add('active');
-        const target = tab.dataset.tab;
-        document.getElementById(`tab-${target}`).classList.remove('hidden');
-        
-        renderTab(target);
-    });
+document.addEventListener('DOMContentLoaded', () => {
+    initDatabase();
+    currentUser = checkAuth('student');
+    if (currentUser) {
+        loadStudentInfo();
+        loadGrades();
+    }
 });
 
-// Initial Render
-renderTab('progress');
-
-function renderTab(tabName) {
-    switch(tabName) {
-        case 'progress': renderProgress(); break;
-        case 'schedule': renderSchedule(); break;
+function loadStudentInfo() {
+    const nameElement = document.getElementById('studentName');
+    const infoNameElement = document.getElementById('infoName');
+    const infoGroupElement = document.getElementById('infoGroup');
+    
+    if (nameElement) nameElement.textContent = currentUser.name;
+    if (infoNameElement) infoNameElement.textContent = currentUser.name;
+    
+    const groups = getGroups();
+    const group = groups.find(g => g.id == currentUser.groupId);
+    if (infoGroupElement) {
+        infoGroupElement.textContent = group ? group.name : 'Не назначена';
     }
 }
 
-// --- Progress ---
-function renderProgress() {
-    const enrollments = Storage.getEnrollments().filter(e => e.studentId === currentUser.id);
-    const subjects = Storage.getSubjects();
-    const tbody = document.querySelector('#progressTable tbody');
+function loadGrades() {
+    const subjects = getSubjects();
+    const grades = getGrades();
+    const users = getUsers();
+    const tbody = document.getElementById('gradesTable');
     
-    let totalPoints = 0;
-    let totalCredits = 0;
-
-    const rows = enrollments.map(e => {
-        const subject = subjects.find(s => s.id === e.subjectId);
-        if (!subject) return '';
-        
-        if (e.grade !== null) {
-            totalPoints += e.grade * parseInt(subject.credits);
-            totalCredits += parseInt(subject.credits);
-        }
-
-        return `
-        <tr>
-            <td>${subject.name}</td>
-            <td>${subject.semester}</td>
-            <td>${subject.credits}</td>
-            <td>${e.grade !== null ? e.grade : '-'}</td>
-            <td>
-                <span style="
-                    padding: 0.25rem 0.5rem; 
-                    border-radius: 999px; 
-                    font-size: 0.75rem; 
-                    background-color: ${e.grade >= 50 ? '#dcfce7' : '#f1f5f9'}; 
-                    color: ${e.grade >= 50 ? '#166534' : '#64748b'};
-                ">
-                    ${e.grade >= 50 ? 'Сдан' : 'В процессе'}
-                </span>
-            </td>
-        </tr>
-    `});
-
-    tbody.innerHTML = rows.join('');
-
-    // Calculate GPA (simple average for now, or weighted)
-    // Let's do weighted average: sum(grade * credits) / sum(credits)
-    const gpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.0';
-    document.getElementById('gpaValue').textContent = gpa;
-}
-
-// --- Schedule ---
-function renderSchedule() {
-    const enrollments = Storage.getEnrollments().filter(e => e.studentId === currentUser.id);
-    const subjects = Storage.getSubjects();
-    const list = document.getElementById('scheduleList');
-
-    if (enrollments.length === 0) {
-        list.innerHTML = '<p style="text-align:center; color: var(--text-light)">Вы пока не записаны ни на один предмет.</p>';
+    if (!tbody) return;
+    
+    if (subjects.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">Предметы не найдены</td></tr>';
         return;
     }
-
-    list.innerHTML = enrollments.map(e => {
-        const subject = subjects.find(s => s.id === e.subjectId);
-        if (!subject) return '';
+    
+    tbody.innerHTML = subjects.map(s => {
+        const teacher = users.find(u => u.id == s.teacherId);
+        const gradeRecord = grades.find(g => g.studentId === currentUser.id && g.subjectId === s.id);
+        const grade = gradeRecord ? gradeRecord.grade : '-';
+        
+        // Color code grade
+        let gradeStyle = '';
+        if (grade === 5) gradeStyle = 'color: green; font-weight: bold;';
+        else if (grade === 4) gradeStyle = 'color: blue; font-weight: bold;';
+        else if (grade === 3) gradeStyle = 'color: orange; font-weight: bold;';
+        else if (grade === 2) gradeStyle = 'color: red; font-weight: bold;';
+        
         return `
-        <div class="card p-4 mb-4 flex justify-between items-center">
-            <div>
-                <h4 style="margin-bottom: 0.25rem;">${subject.name}</h4>
-                <div style="font-size: 0.875rem; color: var(--text-light);">
-                    ${subject.hours} часов • Семестр ${subject.semester}
-                </div>
-            </div>
-            <div class="btn btn-outline" style="cursor: default;">
-                По расписанию
-            </div>
-        </div>
-    `}).join('');
+            <tr>
+                <td>${escapeHtml(s.name)}</td>
+                <td>${escapeHtml(teacher ? teacher.name : '-')}</td>
+                <td>${parseInt(s.hours) || 0}ч / ${parseInt(s.credits) || 0}кр</td>
+                <td style="${gradeStyle}">${grade}</td>
+            </tr>
+        `;
+    }).join('');
 }
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
