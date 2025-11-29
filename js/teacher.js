@@ -173,6 +173,7 @@ function saveGradeFromProfile(studentId, subjectId) {
     );
     saveGrades(grades);
     showAlert("Оценка удалена", "success");
+    loadStudentsTable(); // Перезагружает список студентов
     return;
   }
 
@@ -207,6 +208,7 @@ function saveGradeFromProfile(studentId, subjectId) {
 
   saveGrades(grades);
   showAlert("Оценка сохранена", "success");
+  loadStudentsTable(); // Перезагружает список студентов
 }
 
 /**
