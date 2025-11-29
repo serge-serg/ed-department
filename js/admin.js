@@ -1,15 +1,23 @@
-// Admin Panel Logic
+/**
+ * АДМИНИСТРАТОРСКАЯ ПАНЕЛЬ
+ * Логика для управления учебным учреждением
+ */
 
+// При загрузке страницы инициализирует БД, проверяет права администратора и загружает все данные
 document.addEventListener('DOMContentLoaded', () => {
     initDatabase();
     const user = checkAuth('admin');
     if (!user) {
-        // checkAuth already redirected, just return
+        // checkAuth уже перенаправил пользователя, просто выходим
         return;
     }
     loadAll();
 });
 
+/**
+ * Загружает и отображает все данные на панели администратора:
+ * группы, студентов, преподавателей и предметы
+ */
 function loadAll() {
     renderGroups();
     renderStudents();
@@ -17,28 +25,46 @@ function loadAll() {
     renderSubjects();
 }
 
-function showTab(tabName) {
-    // Hide all tabs
+/**
+ * Управляет видимостью вкладок - скрывает все табы
+ * @param {string} tabName - имя вкладки для отображения
+ */
+function manageTabs(tabName) {
+    // Скрывает все элементы с классом tab-content
     document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
-    // Show target tab
+    // Показывает нужную вкладку по ID
     const targetTab = document.getElementById(tabName);
     if (targetTab) targetTab.style.display = 'block';
-    
-    // Update Nav
+}
+
+/**
+ * Переключает между вкладками и обновляет активную ссылку навигации
+ * @param {string} tabName - имя вкладки для переключения
+ */
+function showTab(tabName) {
+    manageTabs(tabName);
+    // Обновляет активную ссылку в навигации
     document.querySelectorAll('.dashboard-nav a').forEach(a => a.classList.remove('active'));
     const navId = 'nav-' + tabName;
     const navLink = document.getElementById(navId);
     if (navLink) navLink.classList.add('active');
 }
 
+/**
+ * Отображает модальное окно по его ID
+ * @param {string} id - идентификатор модального окна
+ */
 function showModal(id) { 
-    console.log("showModal", id);
     const modal = document.getElementById(id);
     if (modal) {
         modal.classList.add('show');
     }
 }
 
+/**
+ * Скрывает модальное окно по его ID
+ * @param {string} id - идентификатор модального окна
+ */
 function closeModal(id) { 
     const modal = document.getElementById(id);
     if (modal) {
@@ -46,7 +72,14 @@ function closeModal(id) {
     }
 }
 
-// --- Groups ---
+/**
+ * ===== УПРАВЛЕНИЕ ГРУППАМИ =====
+ */
+
+/**
+ * Отображает список всех групп в таблице
+ * Позволяет администратору удалять группы
+ */
 function renderGroups() {
     const groups = getGroups();
     const tbody = document.getElementById('groupsTable');
@@ -61,6 +94,11 @@ function renderGroups() {
     `).join('');
 }
 
+/**
+ * Обрабатывает добавление новой группы
+ * Проверяет уникальность названия и сохраняет в БД
+ * @param {Event} e - событие отправки формы
+ */
 function handleAddGroup(e) {
     e.preventDefault();
     const name = document.getElementById('newGroupName').value.trim();
@@ -72,7 +110,7 @@ function handleAddGroup(e) {
     
     const groups = getGroups();
     
-    // Check if group with this name already exists
+    // Проверяет, не существует ли уже группа с таким названием
     if (groups.some(g => g.name.toLowerCase() === name.toLowerCase())) {
         showAlert('Группа с таким названием уже существует', 'error');
         return;
@@ -86,6 +124,11 @@ function handleAddGroup(e) {
     showAlert('Группа добавлена', 'success');
 }
 
+/**
+ * Удаляет группу по ID с подтверждением
+ * Проверяет, что в группе нет студентов перед удалением
+ * @param {number} id - идентификатор группы
+ */
 window.adminDeleteGroup = function(id) {
     if (!confirm('Удалить группу?')) return;
     
@@ -101,7 +144,14 @@ window.adminDeleteGroup = function(id) {
     showAlert('Группа удалена', 'success');
 };
 
-// --- Students ---
+/**
+ * ===== УПРАВЛЕНИЕ СТУДЕНТАМИ =====
+ */
+
+/**
+ * Открывает модальное окно для добавления студента
+ * Заполняет список доступных групп
+ */
 function showAddStudentModal() {
     const groups = getGroups();
     const select = document.getElementById('newStudentGroup');
@@ -116,6 +166,10 @@ function showAddStudentModal() {
     showModal('addStudentModal');
 }
 
+/**
+ * Отображает список всех студентов с их группами
+ * Показывает полную информацию о каждом студенте
+ */
 function renderStudents() {
     const users = getUsers();
     const groups = getGroups();
@@ -137,6 +191,11 @@ function renderStudents() {
     }).join('');
 }
 
+/**
+ * Обрабатывает добавление нового студента
+ * Валидирует все поля, проверяет уникальность логина и наличие группы
+ * @param {Event} e - событие отправки формы
+ */
 function handleAddStudent(e) {
     e.preventDefault();
     const name = document.getElementById('newStudentName').value.trim();
@@ -149,13 +208,13 @@ function handleAddStudent(e) {
         return;
     }
     
-    // Validate login uniqueness
+    // Проверяет уникальность логина
     if (!isLoginUnique(login)) {
         showAlert('Логин уже используется', 'error');
         return;
     }
     
-    // Validate group exists
+    // Проверяет существование выбранной группы
     const groups = getGroups();
     if (!groups.some(g => g.id === groupId)) {
         showAlert('Выбранная группа не существует', 'error');
@@ -173,7 +232,7 @@ function handleAddStudent(e) {
     });
     saveUsers(users);
     
-    // Reset form
+    // Очищает форму
     document.getElementById('newStudentName').value = '';
     document.getElementById('newStudentGroup').value = '';
     document.getElementById('newStudentLogin').value = '';
@@ -184,88 +243,62 @@ function handleAddStudent(e) {
     showAlert('Студент добавлен', 'success');
 }
 
-// --- Teachers ---
+/**
+ * ===== УПРАВЛЕНИЕ ПРЕПОДАВАТЕЛЯМИ =====
+ */
+
+/**
+ * Отображает список статичных преподавателей
+ * Преподаватели хранятся в отдельном массиве Teachers (не редактируются из панели)
+ */
 function renderTeachers() {
-    const users = getUsers();
-    const teachers = users.filter(u => u.role === 'teacher');
     const tbody = document.getElementById('teachersTable');
-    if (!tbody) return;
+    if (!tbody || !Teachers) return;
     
-    tbody.innerHTML = teachers.map(t => `
+    tbody.innerHTML = Teachers.map(t => `
         <tr>
             <td>${t.id}</td>
             <td>${escapeHtml(t.name)}</td>
             <td>${escapeHtml(t.department || '-')}</td>
             <td>${escapeHtml(t.login)}</td>
-            <td><button class="btn btn-danger btn-sm" onclick="adminDeleteUser(${t.id})">Удалить</button></td>
         </tr>
     `).join('');
 }
 
-function handleAddTeacher(e) {
-    e.preventDefault();
-    const name = document.getElementById('newTeacherName').value.trim();
-    const department = document.getElementById('newTeacherDept').value.trim();
-    const login = document.getElementById('newTeacherLogin').value.trim();
-    const password = document.getElementById('newTeacherPassword').value.trim();
-    
-    if (!name || !department || !login || !password) {
-        showAlert('Заполните все поля', 'error');
-        return;
-    }
-    
-    // Validate login uniqueness
-    if (!isLoginUnique(login)) {
-        showAlert('Логин уже используется', 'error');
-        return;
-    }
-    
-    const users = getUsers();
-    users.push({
-        id: getNextUserId(),
-        role: 'teacher',
-        name,
-        department,
-        login,
-        password
-    });
-    saveUsers(users);
-    
-    // Reset form
-    document.getElementById('newTeacherName').value = '';
-    document.getElementById('newTeacherDept').value = '';
-    document.getElementById('newTeacherLogin').value = '';
-    document.getElementById('newTeacherPassword').value = '123';
-    
-    closeModal('addTeacherModal');
-    renderTeachers();
-    showAlert('Преподаватель добавлен', 'success');
-}
+/**
+ * ===== УПРАВЛЕНИЕ ПРЕДМЕТАМИ =====
+ */
 
-// --- Subjects ---
+/**
+ * Открывает модальное окно для добавления предмета
+ * Заполняет список преподавателей, которым назначены предметы
+ */
 function showAddSubjectModal() {
-    const users = getUsers();
-    const teachers = users.filter(u => u.role === 'teacher');
-    const select = document.getElementById('newSubjectTeacher');
-    if (!select) return;
     
-    if (teachers.length === 0) {
+    const select = document.getElementById('newSubjectTeacher');
+    if (!select || !Teachers) return;
+    
+    if (Teachers.length === 0) {
         showAlert('Сначала создайте преподавателя', 'error');
         return;
     }
     
-    select.innerHTML = teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+    select.innerHTML = Teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
     showModal('addSubjectModal');
 }
 
+
+/**
+ * Отображает список всех предметов с преподавателями, часами и кредитами
+ * Позволяет удалять предметы, если по ним нет оценок
+ */
 function renderSubjects() {
     const subjects = getSubjects();
-    const users = getUsers();
     const tbody = document.getElementById('subjectsTable');
     if (!tbody) return;
     
     tbody.innerHTML = subjects.map(s => {
-        const teacher = users.find(u => u.id == s.teacherId);
+        const teacher = Teachers ? Teachers.find(t => t.id == s.teacherId) : null;
         return `
             <tr>
                 <td>${s.id}</td>
@@ -278,6 +311,11 @@ function renderSubjects() {
     }).join('');
 }
 
+/**
+ * Обрабатывает добавление нового предмета
+ * Валидирует все поля, проверяет существование преподавателя
+ * @param {Event} e - событие отправки формы
+ */
 function handleAddSubject(e) {
     e.preventDefault();
     const name = document.getElementById('newSubjectName').value.trim();
@@ -295,9 +333,8 @@ function handleAddSubject(e) {
         return;
     }
     
-    // Validate teacher exists
-    const users = getUsers();
-    if (!users.some(u => u.id === teacherId && u.role === 'teacher')) {
+    // Проверяет существование преподавателя
+    if (!Teachers || !Teachers.some(t => t.id === teacherId)) {
         showAlert('Выбранный преподаватель не существует', 'error');
         return;
     }
@@ -312,7 +349,7 @@ function handleAddSubject(e) {
     });
     saveSubjects(subjects);
     
-    // Reset form
+    // Очищает форму
     document.getElementById('newSubjectName').value = '';
     document.getElementById('newSubjectTeacher').value = '';
     document.getElementById('newSubjectHours').value = '';
@@ -323,6 +360,11 @@ function handleAddSubject(e) {
     showAlert('Предмет добавлен', 'success');
 }
 
+/**
+ * Удаляет предмет по ID с подтверждением
+ * Проверяет, что по предмету нет оценок перед удалением
+ * @param {number} id - идентификатор предмета
+ */
 window.adminDeleteSubject = function(id) {
     if (!confirm('Удалить предмет?')) return;
     
@@ -338,7 +380,15 @@ window.adminDeleteSubject = function(id) {
     showAlert('Предмет удален', 'success');
 };
 
-// Shared Delete User
+/**
+ * ===== УДАЛЕНИЕ ПОЛЬЗОВАТЕЛЕЙ =====
+ */
+
+/**
+ * Удаляет студента по ID (администратор может удалять только студентов)
+ * Удаляет все оценки студента перед удалением самого студента
+ * @param {number} id - идентификатор пользователя
+ */
 window.adminDeleteUser = function(id) {
     if (!confirm('Удалить пользователя?')) return;
     
@@ -350,34 +400,40 @@ window.adminDeleteUser = function(id) {
         return;
     }
     
-    // Check if teacher has subjects
-    if (user.role === 'teacher' && !canDeleteTeacher(id)) {
-        showAlert('Нельзя удалить преподавателя: за ним закреплены предметы', 'error');
+    // Можно удалять только студентов
+    if (user.role !== 'student') {
+        showAlert('Удалять можно только студентов', 'error');
         return;
     }
     
-    // Delete grades for this student if exists
-    if (user.role === 'student') {
-        let grades = getGrades();
-        grades = grades.filter(g => g.studentId !== id);
-        saveGrades(grades);
-    }
+    // Удаляет все оценки студента перед его удалением
+    let grades = getGrades();
+    grades = grades.filter(g => g.studentId !== id);
+    saveGrades(grades);
     
     const filteredUsers = users.filter(u => u.id !== id);
     saveUsers(filteredUsers);
     renderStudents();
-    renderTeachers();
-    showAlert('Пользователь удален', 'success');
+    showAlert('Студент удален', 'success');
 };
 
-// Helper function to escape HTML
+/**
+ * ===== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =====
+ */
+
+/**
+ * Экранирует HTML-символы в тексте для безопасного отображения
+ * Предотвращает XSS-атаки
+ * @param {string} text - текст для экранирования
+ * @returns {string} экранированный текст
+ */
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
 }
 
-// Make all functions available globally
+// Экспортирует функции для использования в HTML onclick атрибутах
 window.showTab = showTab;
 window.showModal = showModal;
 window.closeModal = closeModal;
@@ -385,6 +441,5 @@ window.showAddStudentModal = showAddStudentModal;
 window.showAddSubjectModal = showAddSubjectModal;
 window.handleAddGroup = handleAddGroup;
 window.handleAddStudent = handleAddStudent;
-window.handleAddTeacher = handleAddTeacher;
 window.handleAddSubject = handleAddSubject;
 

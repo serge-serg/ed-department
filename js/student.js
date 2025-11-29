@@ -1,7 +1,15 @@
-// Student Panel Logic
+/**
+ * ПАНЕЛЬ СТУДЕНТА
+ * Логика для отображения информации и оценок студента
+ */
 
+// Переменная для хранения текущего авторизованного студента
 let currentUser = null;
 
+/**
+ * При загрузке страницы инициализирует БД, проверяет права студента
+ * и загружает его информацию и оценки
+ */
 document.addEventListener('DOMContentLoaded', () => {
     initDatabase();
     currentUser = checkAuth('student');
@@ -11,14 +19,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+/**
+ * Загружает и отображает личную информацию студента:
+ * ФИО, номер группы
+ */
 function loadStudentInfo() {
     const nameElement = document.getElementById('studentName');
     const infoNameElement = document.getElementById('infoName');
     const infoGroupElement = document.getElementById('infoGroup');
     
+    // Отображает имя студента в шапке
     if (nameElement) nameElement.textContent = currentUser.name;
+    // Отображает имя студента в информационной таблице
     if (infoNameElement) infoNameElement.textContent = currentUser.name;
     
+    // Получает информацию о группе студента
     const groups = getGroups();
     const group = groups.find(g => g.id == currentUser.groupId);
     if (infoGroupElement) {
@@ -26,6 +41,15 @@ function loadStudentInfo() {
     }
 }
 
+/**
+ * Загружает и отображает таблицу предметов и оценок студента
+ * Для каждого предмета показывает:
+ * - Название предмета
+ * - ФИО преподавателя
+ * - Количество часов и кредитов
+ * - Полученную оценку (если есть)
+ * Оценки цветируются: 5=зелёный, 4=синий, 3=оранжевый, 2=красный
+ */
 function loadGrades() {
     const subjects = getSubjects();
     const grades = getGrades();
@@ -34,17 +58,19 @@ function loadGrades() {
     
     if (!tbody) return;
     
+    // Если предметов не найдено, показывает сообщение
     if (subjects.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4">Предметы не найдены</td></tr>';
         return;
     }
     
+    // Заполняет таблицу предметами и оценками
     tbody.innerHTML = subjects.map(s => {
         const teacher = users.find(u => u.id == s.teacherId);
         const gradeRecord = grades.find(g => g.studentId === currentUser.id && g.subjectId === s.id);
         const grade = gradeRecord ? gradeRecord.grade : '-';
         
-        // Color code grade
+        // Устанавливает цвет для оценки
         let gradeStyle = '';
         if (grade === 5) gradeStyle = 'color: green; font-weight: bold;';
         else if (grade === 4) gradeStyle = 'color: blue; font-weight: bold;';
@@ -62,7 +88,12 @@ function loadGrades() {
     }).join('');
 }
 
-// Helper function to escape HTML
+/**
+ * Экранирует HTML-символы в тексте для безопасного отображения
+ * Предотвращает XSS-атаки
+ * @param {string} text - текст для экранирования
+ * @returns {string} экранированный текст
+ */
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
