@@ -280,12 +280,20 @@ function renderStudents() {
 
   tbody.innerHTML = students
     .map((s) => {
-      const group = groups.find((g) => g.id == s.groupId);
+      const groupOptions = groups
+        .map((g) => `<option value="${g.id}" ${s.groupId == g.id ? "selected" : ""}>${escapeHtml(g.name)}</option>`)
+        .join("");
+      
       return `
             <tr>
                 <td>${s.id}</td>
                 <td>${escapeHtml(s.name)}</td>
-                <td>${escapeHtml(group ? group.name : "-")}</td>
+                <td>
+                  <select onchange="changeStudentGroup(${s.id}, this.value)" style="padding: 4px; border-radius: 4px; border: 1px solid #ddd;">
+                    <option value="">-</option>
+                    ${groupOptions}
+                  </select>
+                </td>
                 <td>${escapeHtml(s.login)}</td>
                 <td><button class="btn btn-danger btn-sm" onclick="adminDeleteUser(${
                   s.id
@@ -347,6 +355,38 @@ function handleAddStudent(e) {
   renderStudents();
   showAlert("Студент добавлен", "success");
 }
+
+/**
+ * Изменяет группу студента
+ * @param {number} studentId - ID студента
+ * @param {number|string} newGroupId - ID новой группы (или пустая строка)
+ */
+window.changeStudentGroup = function(studentId, newGroupId) {
+  const users = getUsers();
+  const student = users.find(u => u.id === studentId);
+  
+  if (!student) {
+    showAlert('Студент не найден', 'error');
+    return;
+  }
+
+  const groupId = newGroupId ? parseInt(newGroupId) : null;
+  
+  // Если группа выбрана, проверяем её существование
+  if (groupId) {
+    const groups = getGroups();
+    if (!groups.some(g => g.id === groupId)) {
+      showAlert('Выбранная группа не существует', 'error');
+      renderStudents();
+      return;
+    }
+  }
+
+  student.groupId = groupId || null;
+  saveUsers(users);
+  renderStudents();
+  showAlert('Группа студента изменена', 'success');
+};
 
 /**
  * ===== УПРАВЛЕНИЕ ПРЕПОДАВАТЕЛЯМИ =====

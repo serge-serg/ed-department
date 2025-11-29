@@ -49,14 +49,23 @@ function loadStudentInfo() {
  * - Количество часов и кредитов
  * - Полученную оценку (если есть)
  * Оценки цветируются: 5=зелёный, 4=синий, 3=оранжевый, 2=красный
+ * 
+ * Предмет показывается, если:
+ * 1. У студента уже есть оценка по предмету, ИЛИ
+ * 2. Предмет привязан к группе студента
  */
 function loadGrades() {
     const subjects = getSubjects();
     const grades = getGrades();
     const users = getUsers();
+    const groups = getGroups();
     const tbody = document.getElementById('gradesTable');
     
     if (!tbody) return;
+    
+    // Получает группу текущего студента
+    const studentGroup = groups.find(g => g.id == currentUser.groupId);
+    const groupSubjectIds = (studentGroup && studentGroup.subjects) ? studentGroup.subjects : [];
     
     // Если предметов не найдено, показывает сообщение
     if (subjects.length === 0) {
@@ -64,8 +73,21 @@ function loadGrades() {
         return;
     }
     
+    // Фильтрует предметы: показывает только те, у которых есть оценка или которые привязаны к группе
+    const visibleSubjects = subjects.filter(s => {
+        const hasGrade = grades.some(g => g.studentId === currentUser.id && g.subjectId === s.id);
+        const isInGroup = groupSubjectIds.includes(s.id);
+        return hasGrade || isInGroup;
+    });
+    
+    // Если нет видимых предметов, показывает сообщение
+    if (visibleSubjects.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4">Нет предметов</td></tr>';
+        return;
+    }
+    
     // Заполняет таблицу предметами и оценками
-    tbody.innerHTML = subjects.map(s => {
+    tbody.innerHTML = visibleSubjects.map(s => {
         // Получает список преподавателей для предмета
         const teacherIds = s.teacherIds && s.teacherIds.length > 0 ? s.teacherIds : [];
         const teacherNames = teacherIds
