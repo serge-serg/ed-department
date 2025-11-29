@@ -92,8 +92,8 @@ function loadGrades() {
         const teacherIds = s.teacherIds && s.teacherIds.length > 0 ? s.teacherIds : [];
         const teacherNames = teacherIds
             .map(id => {
-                const user = users.find(u => u.id === id);
-                return user ? user.name : 'Неизвестен';
+                const teacher = Teachers.find(t => t.id === id);
+                return teacher ? teacher.name : 'Неизвестен';
             })
             .join(', ');
         
