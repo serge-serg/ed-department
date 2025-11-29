@@ -6,6 +6,9 @@
 // Переменная для хранения текущего авторизованного преподавателя
 let currentUser = null;
 
+// Переменная для хранения выбранного студента при просмотре профиля
+let selectedStudent = null;
+
 /**
  * При загрузке страницы инициализирует БД, проверяет права преподавателя
  * и загружает список студентов
@@ -37,12 +40,117 @@ function loadStudentsTable() {
       const group = groups.find((g) => g.id == s.groupId);
       return `
         <tr>
-          <td><a href="#">${escapeHtml(s.name)}</a></td>
+          <td><a href="#" onclick="openStudentProfile(${s.id}); return false;">${escapeHtml(s.name)}</a></td>
           <td>${escapeHtml(group ? group.name : "-")}</td>
         </tr>
       `;
     })
     .join("");
+}
+
+/**
+ * Открывает профиль студента и отображает все его данные
+ * @param {number} studentId - ID студента
+ */
+function openStudentProfile(studentId) {
+  const users = getUsers();
+  const groups = getGroups();
+  const subjects = getSubjects();
+  const grades = getGrades();
+
+  const student = users.find((u) => u.id === studentId && u.role === "student");
+  if (!student) {
+    showAlert("Студент не найден", "error");
+    return;
+  }
+
+  selectedStudent = student;
+
+  // Заполняет личную информацию
+  const group = groups.find((g) => g.id == student.groupId);
+  document.getElementById("profileStudentName").textContent = student.name;
+  document.getElementById("profileName").textContent = student.name;
+  document.getElementById("profileGroup").textContent = group ? group.name : "-";
+  document.getElementById("profileLogin").textContent = student.login;
+
+  // Заполняет предметы и оценки студента
+  const profileSubjectsTable = document.getElementById("profileSubjectsTable");
+  if (profileSubjectsTable) {
+    profileSubjectsTable.innerHTML = subjects
+      .map((s) => {
+        const gradeRecord = grades.find(
+          (g) => g.studentId === student.id && g.subjectId === s.id
+        );
+        const grade = gradeRecord ? gradeRecord.grade : "-";
+        return `
+          <tr>
+            <td>${escapeHtml(s.name)}</td>
+            <td>${grade}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // Показывает модальное окно
+  showModal("studentProfileModal");
+}
+
+/**
+ * Закрывает профиль студента
+ */
+function closeStudentProfile() {
+  selectedStudent = null;
+  closeModal("studentProfileModal");
+}
+
+/**
+ * Удаляет студента с подтверждением
+ */
+function deleteStudent() {
+  if (!selectedStudent) {
+    showAlert("Студент не выбран", "error");
+    return;
+  }
+
+  if (!confirm(`Удалить студента ${selectedStudent.name}?`)) {
+    return;
+  }
+
+  const users = getUsers();
+  const filteredUsers = users.filter((u) => u.id !== selectedStudent.id);
+  saveUsers(filteredUsers);
+
+  // Удаляет все оценки студента
+  const grades = getGrades();
+  const filteredGrades = grades.filter((g) => g.studentId !== selectedStudent.id);
+  saveGrades(filteredGrades);
+
+  closeStudentProfile();
+  loadStudentsTable();
+  showAlert("Студент удален", "success");
+}
+
+/**
+ * Показывает модальное окно по ID
+ * @param {string} id - идентификатор модального окна
+ */
+function showModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.add("show");
+  }
+}
+
+/**
+ * Скрывает модальное окно по ID
+ * @param {string} id - идентификатор модального окна
+ */
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove("show");
+  }
 }
 
 /**

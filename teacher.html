@@ -68,10 +68,7 @@
         </div>
 
         <div style="display: flex; gap: 1rem; justify-content: flex-end">
-          <button class="btn" onclick="showChangeGroupModal()">
-            Изменить группу
-          </button>
-          <button class="btn btn-danger" onclick="showDeleteStudentConfirm()">
+          <button class="btn btn-danger" onclick="deleteStudent()">
             Удалить студента
           </button>
           <button class="btn" onclick="closeStudentProfile()">Закрыть</button>
@@ -79,28 +76,7 @@
       </div>
     </div>
 
-    <!-- Модальное окно изменения группы -->
-    <div id="changeGroupModal" class="modal">
-      <div class="modal-content">
-        <span class="close" onclick="closeChangeGroupModal()">&times;</span>
-        <h2>Изменить группу студента</h2>
-        <form onsubmit="handleChangeGroup(event); return false;">
-          <div class="form-group">
-            <label>Новая группа</label>
-            <select id="newGroupSelect" required></select>
-          </div>
-          <button type="submit" class="btn">Сохранить</button>
-          <button type="button" class="btn" onclick="closeChangeGroupModal()">
-            Отмена
-          </button>
-        </form>
-      </div>
-    </div>
-
     <script src="js/data.js"></script>
     <script src="js/teacher.js"></script>
-    <script>
-      loadStudents();
-    </script>
   </body>
 </html>
