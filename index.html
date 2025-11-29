@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход | АИС "Учебная часть"</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="login-page">
+        <div class="card login-card">
+            <div class="brand-logo">🎓 АИС</div>
+            <div class="brand-subtitle">Учебная часть</div>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="login">Логин</label>
+                    <input type="text" id="login" class="input-control" placeholder="Введите логин" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" class="input-control" placeholder="Введите пароль" required>
+                </div>
+
+                <div id="errorMessage" class="mb-4" style="color: var(--danger-color); font-size: 0.875rem; display: none;">
+                    Неверный логин или пароль
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+            </form>
+
+            <div class="mt-4" style="text-align: center; font-size: 0.75rem; color: var(--text-light);">
+                <p>Для входа администратора: admin / admin</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { Auth } from './js/auth.js';
+        import { Storage } from './js/storage.js';
+
+        // Initialize data on load
+        Storage.init();
+
+        // Check if already logged in
+        const user = Auth.getCurrentUser();
+        if (user) {
+            if (user.role === 'admin') window.location.href = 'admin.html';
+            else if (user.role === 'teacher') window.location.href = 'teacher.html';
+            else if (user.role === 'student') window.location.href = 'student.html';
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const login = document.getElementById('login').value;
+            const password = document.getElementById('password').value;
+
+            const user = Auth.login(login, password);
+
+            if (user) {
+                if (user.role === 'admin') window.location.href = 'admin.html';
+                else if (user.role === 'teacher') window.location.href = 'teacher.html';
+                else if (user.role === 'student') window.location.href = 'student.html';
+            } else {
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

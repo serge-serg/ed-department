@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Администратор | АИС "Учебная часть"</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="nav-brand">🎓 АИС "Учебная часть"</div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Администратор</div>
+                    <div class="user-role">Администратор</div>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">Выход</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <nav>
+                    <a class="nav-link active" data-tab="students">Студенты</a>
+                    <a class="nav-link" data-tab="teachers">Преподаватели</a>
+                    <a class="nav-link" data-tab="subjects">Предметы</a>
+                    <a class="nav-link" data-tab="enrollments">Записи на предметы</a>
+                    <a class="nav-link" data-tab="stats">Статистика</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <!-- Students Tab -->
+                <div id="tab-students" class="tab-content">
+                    <div class="section-title">
+                        <h2>Студенты</h2>
+                        <button class="btn btn-primary" id="addStudentBtn">+ Добавить студента</button>
+                    </div>
+                    <div class="card p-4 mb-4">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <input type="text" id="searchStudent" class="input-control" placeholder="Поиск по ФИО или группе...">
+                        </div>
+                    </div>
+                    <div class="card table-container">
+                        <table id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>ФИО</th>
+                                    <th>Группа</th>
+                                    <th>Логин</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Teachers Tab -->
+                <div id="tab-teachers" class="tab-content hidden">
+                    <div class="section-title">
+                        <h2>Преподаватели</h2>
+                        <button class="btn btn-primary" id="addTeacherBtn">+ Добавить преподавателя</button>
+                    </div>
+                    <div class="card table-container">
+                        <table id="teachersTable">
+                            <thead>
+                                <tr>
+                                    <th>ФИО</th>
+                                    <th>Должность</th>
+                                    <th>Кафедра</th>
+                                    <th>Логин</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Subjects Tab -->
+                <div id="tab-subjects" class="tab-content hidden">
+                    <div class="section-title">
+                        <h2>Предметы</h2>
+                        <button class="btn btn-primary" id="addSubjectBtn">+ Создать предмет</button>
+                    </div>
+                    <div class="card table-container">
+                        <table id="subjectsTable">
+                            <thead>
+                                <tr>
+                                    <th>Название</th>
+                                    <th>Семестр</th>
+                                    <th>Часы / Кредиты</th>
+                                    <th>Преподаватель</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Enrollments Tab -->
+                <div id="tab-enrollments" class="tab-content hidden">
+                    <div class="section-title">
+                        <h2>Записи на предметы</h2>
+                        <button class="btn btn-primary" id="addEnrollmentBtn">+ Записать студента</button>
+                    </div>
+                    <div class="card table-container">
+                        <table id="enrollmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Студент</th>
+                                    <th>Предмет</th>
+                                    <th>Статус</th>
+                                    <th>Оценка</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Stats Tab -->
+                <div id="tab-stats" class="tab-content hidden">
+                    <div class="section-title">
+                        <h2>Статистика</h2>
+                    </div>
+                    <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div class="card p-4">
+                            <div style="color: var(--text-light); font-size: 0.875rem;">Всего студентов</div>
+                            <div style="font-size: 2rem; font-weight: 700;" id="statStudents">0</div>
+                        </div>
+                        <div class="card p-4">
+                            <div style="color: var(--text-light); font-size: 0.875rem;">Всего преподавателей</div>
+                            <div style="font-size: 2rem; font-weight: 700;" id="statTeachers">0</div>
+                        </div>
+                        <div class="card p-4">
+                            <div style="color: var(--text-light); font-size: 0.875rem;">Всего предметов</div>
+                            <div style="font-size: 2rem; font-weight: 700;" id="statSubjects">0</div>
+                        </div>
+                        <div class="card p-4">
+                            <div style="color: var(--text-light); font-size: 0.875rem;">Средний балл по ВУЗу</div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--primary-color);" id="statAvgGrade">0.0</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Template (Hidden by default) -->
+    <div id="modalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="card p-6" style="width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <h3 id="modalTitle" class="mb-4">Заголовок</h3>
+            <div id="modalContent"></div>
+            <div class="flex justify-between mt-4">
+                <button class="btn btn-outline" id="modalCancelBtn">Отмена</button>
+                <button class="btn btn-primary" id="modalSaveBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Преподаватель | АИС "Учебная часть"</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="nav-brand">🎓 АИС "Учебная часть"</div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Преподаватель</div>
+                    <div class="user-role">Преподаватель</div>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">Выход</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <nav>
+                    <a class="nav-link active" data-tab="workload">Мои предметы</a>
+                    <a class="nav-link" data-tab="grading">Журнал оценок</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <!-- Workload Tab -->
+                <div id="tab-workload" class="tab-content">
+                    <div class="section-title">
+                        <h2>Моя нагрузка</h2>
+                    </div>
+                    <div class="card table-container">
+                        <table id="workloadTable">
+                            <thead>
+                                <tr>
+                                    <th>Предмет</th>
+                                    <th>Семестр</th>
+                                    <th>Часы</th>
+                                    <th>Студентов</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Grading Tab -->
+                <div id="tab-grading" class="tab-content hidden">
+                    <div class="section-title">
+                        <h2>Журнал оценок</h2>
+                    </div>
+                    <div class="card p-4 mb-4">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label>Выберите предмет</label>
+                            <select id="subjectSelect" class="input-control">
+                                <option value="">-- Выберите предмет --</option>
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+                    <div id="gradingArea" class="hidden">
+                        <div class="card table-container">
+                            <table id="gradingTable">
+                                <thead>
+                                    <tr>
+                                        <th>Студент</th>
+                                        <th>Группа</th>
+                                        <th>Текущая оценка</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for Grading -->
+    <div id="modalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="card p-6" style="width: 100%; max-width: 400px;">
+            <h3 class="mb-4">Выставить оценку</h3>
+            <div class="input-group">
+                <label>Оценка (0-100)</label>
+                <input type="number" id="gradeInput" class="input-control" min="0" max="100">
+            </div>
+            <div class="flex justify-between mt-4">
+                <button class="btn btn-outline" id="modalCancelBtn">Отмена</button>
+                <button class="btn btn-primary" id="modalSaveBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/teacher.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студент | АИС "Учебная часть"</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="nav-brand">🎓 АИС "Учебная часть"</div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Студент</div>
+                    <div class="user-role">Студент</div>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">Выход</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <nav>
+                    <a class="nav-link active" data-tab="progress">Успеваемость</a>
+                    <a class="nav-link" data-tab="schedule">Расписание</a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <!-- Progress Tab -->
+                <div id="tab-progress" class="tab-content">
+                    <div class="section-title">
+                        <h2>Моя успеваемость</h2>
+                        <div class="card p-4" style="background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white;">
+                            <div style="font-size: 0.875rem; opacity: 0.9;">Средний балл (GPA)</div>
+                            <div style="font-size: 2rem; font-weight: 700;" id="gpaValue">0.0</div>
+                        </div>
+                    </div>
+                    <div class="card table-container">
+                        <table id="progressTable">
+                            <thead>
+                                <tr>
+                                    <th>Предмет</th>
+                                    <th>Семестр</th>
+                                    <th>Кредиты</th>
+                                    <th>Оценка</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Schedule Tab -->
+                <div id="tab-schedule" class="tab-content hidden">
+                    <div class="section-title">
+                        <h2>Мое расписание</h2>
+                    </div>
+                    <div class="card p-6">
+                        <p style="color: var(--text-light); text-align: center;">
+                            Расписание формируется на основе записанных предметов.
+                        </p>
+                        <div class="mt-4" id="scheduleList">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="js/student.js"></script>
+</body>
+</html>
