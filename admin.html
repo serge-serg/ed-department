@@ -31,7 +31,7 @@
 
         <!-- Groups Tab -->
         <div id="groups" class="tab-content" style="display: block;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div class="btn-container-between">
                 <h3>Управление группами</h3>
                 <button class="btn" onclick="showModal('addGroupModal')">Добавить группу</button>
             </div>
@@ -49,7 +49,7 @@
 
         <!-- Students Tab -->
         <div id="students" class="tab-content" style="display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div class="btn-container-between">
                 <h3>Управление студентами</h3>
                 <button class="btn" onclick="showAddStudentModal()">Добавить студента</button>
             </div>
@@ -87,7 +87,7 @@
 
         <!-- Subjects Tab -->
         <div id="subjects" class="tab-content" style="display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div class="btn-container-between">
                 <h3>Управление предметами</h3>
                 <button class="btn" onclick="showAddSubjectModal()">Добавить предмет</button>
             </div>
@@ -105,18 +105,22 @@
         </div>
     </div>
 
-    <!-- Modals -->
+    <!-- Add Group Modal -->
     <div id="addGroupModal" class="modal">
         <div class="modal-content">
             <span class="close" onclick="closeModal('addGroupModal')">&times;</span>
             <h2>Добавить группу</h2>
-            <form id="addGroupForm" onsubmit="handleAddGroup(event); return false;">
-                <div class="form-group">
-                    <label>Название группы</label>
-                    <input type="text" id="newGroupName" required>
-                </div>
-                <button type="submit" class="btn">Сохранить</button>
-            </form>
+            <div>
+                <form id="addGroupForm" onsubmit="handleAddGroup(event); return false;">
+                    <div class="form-group">
+                        <label>Название группы</label>
+                        <input type="text" id="newGroupName" required>
+                    </div>
+                </form>
+            </div>
+            <div>
+                <button type="submit" form="addGroupForm" class="btn">Сохранить</button>
+            </div>
         </div>
     </div>
 
@@ -124,25 +128,29 @@
         <div class="modal-content">
             <span class="close" onclick="closeModal('addStudentModal')">&times;</span>
             <h2>Добавить студента</h2>
-            <form id="addStudentForm" onsubmit="handleAddStudent(event); return false;">
-                <div class="form-group">
-                    <label>ФИО</label>
-                    <input type="text" id="newStudentName" required>
-                </div>
-                <div class="form-group">
-                    <label>Группа</label>
-                    <select id="newStudentGroup" required></select>
-                </div>
-                <div class="form-group">
-                    <label>Логин</label>
-                    <input type="text" id="newStudentLogin" required>
-                </div>
-                <div class="form-group">
-                    <label>Пароль</label>
-                    <input type="text" id="newStudentPassword" value="123" required>
-                </div>
-                <button type="submit" class="btn">Сохранить</button>
-            </form>
+            <div>
+                <form id="addStudentForm" onsubmit="handleAddStudent(event); return false;">
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" id="newStudentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Группа</label>
+                        <select id="newStudentGroup" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="newStudentLogin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="text" id="newStudentPassword" value="123" required>
+                    </div>
+                </form>
+            </div>
+            <div>
+                <button type="submit" form="addStudentForm" class="btn">Сохранить</button>
+            </div>
         </div>
     </div>
 
@@ -150,21 +158,25 @@
         <div class="modal-content">
             <span class="close" onclick="closeModal('addSubjectModal')">&times;</span>
             <h2>Добавить предмет</h2>
-            <form id="addSubjectForm" onsubmit="handleAddSubject(event); return false;">
-                <div class="form-group">
-                    <label>Название</label>
-                    <input type="text" id="newSubjectName" required>
-                </div>
-                <div class="form-group">
-                    <label>Часы</label>
-                    <input type="number" id="newSubjectHours" required>
-                </div>
-                <div class="form-group">
-                    <label>Кредиты</label>
-                    <input type="number" id="newSubjectCredits" required>
-                </div>
-                <button type="submit" class="btn">Сохранить</button>
-            </form>
+            <div>
+                <form id="addSubjectForm" onsubmit="handleAddSubject(event); return false;">
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="newSubjectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Часы</label>
+                        <input type="number" id="newSubjectHours" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Кредиты</label>
+                        <input type="number" id="newSubjectCredits" required>
+                    </div>
+                </form>
+            </div>
+            <div>
+                <button type="submit" form="addSubjectForm" class="btn">Сохранить</button>
+            </div>
         </div>
     </div>
 
@@ -174,27 +186,29 @@
             <span class="close" onclick="closeSubjectProfile()">&times;</span>
             <h2 id="profileSubjectName">Профиль предмета</h2>
 
-            <div style="margin-bottom: 2rem">
-                <h3>Информация о предмете</h3>
-                <p><strong>Название:</strong> <span id="profileSubjectTitle">-</span></p>
-                <p><strong>Часы:</strong> <span id="profileSubjectHours">-</span></p>
-                <p><strong>Кредиты:</strong> <span id="profileSubjectCredits">-</span></p>
+            <div>
+                <div style="margin-bottom: 2rem">
+                    <h3>Информация о предмете</h3>
+                    <p><strong>Название:</strong> <span id="profileSubjectTitle">-</span></p>
+                    <p><strong>Часы:</strong> <span id="profileSubjectHours">-</span></p>
+                    <p><strong>Кредиты:</strong> <span id="profileSubjectCredits">-</span></p>
+                </div>
+
+                <div style="margin-bottom: 2rem">
+                    <h3>Назначение преподавателей</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Преподаватель</th>
+                                <th>Назначен</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profileSubjectTeachersTable"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <div style="margin-bottom: 2rem">
-                <h3>Назначение преподавателей</h3>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Преподаватель</th>
-                            <th>Назначен</th>
-                        </tr>
-                    </thead>
-                    <tbody id="profileSubjectTeachersTable"></tbody>
-                </table>
-            </div>
-
-            <div style="display: flex; gap: 1rem; justify-content: flex-end">
+            <div class="btn-container">
                 <button class="btn" onclick="closeSubjectProfile()">Закрыть</button>
             </div>
         </div>
@@ -206,27 +220,29 @@
             <span class="close" onclick="closeTeacherProfile()">&times;</span>
             <h2 id="profileTeacherName">Профиль преподавателя</h2>
 
-            <div style="margin-bottom: 2rem">
-                <h3>Личная информация</h3>
-                <p><strong>ФИО:</strong> <span id="profileTeacherFullName">-</span></p>
-                <p><strong>Кафедра:</strong> <span id="profileTeacherDept">-</span></p>
-                <p><strong>Логин:</strong> <span id="profileTeacherLogin">-</span></p>
+            <div>
+                <div style="margin-bottom: 2rem">
+                    <h3>Личная информация</h3>
+                    <p><strong>ФИО:</strong> <span id="profileTeacherFullName">-</span></p>
+                    <p><strong>Кафедра:</strong> <span id="profileTeacherDept">-</span></p>
+                    <p><strong>Логин:</strong> <span id="profileTeacherLogin">-</span></p>
+                </div>
+
+                <div style="margin-bottom: 2rem">
+                    <h3>Назначение предметов</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Предмет</th>
+                                <th>Назначен</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profileTeacherSubjectsTable"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <div style="margin-bottom: 2rem">
-                <h3>Назначение предметов</h3>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Предмет</th>
-                            <th>Назначен</th>
-                        </tr>
-                    </thead>
-                    <tbody id="profileTeacherSubjectsTable"></tbody>
-                </table>
-            </div>
-
-            <div style="display: flex; gap: 1rem; justify-content: flex-end">
+            <div class="btn-container">
                 <button class="btn" onclick="closeTeacherProfile()">Закрыть</button>
             </div>
         </div>

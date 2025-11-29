@@ -49,7 +49,8 @@ function loadStudentsTable() {
 }
 
 /**
- * Открывает профиль студента и отображает все его данные
+ * Открывает профиль студента и отображает его данные
+ * Показывает только предметы, на которые назначен текущий преподаватель
  * @param {number} studentId - ID студента
  */
 function openStudentProfile(studentId) {
@@ -73,10 +74,15 @@ function openStudentProfile(studentId) {
   document.getElementById("profileGroup").textContent = group ? group.name : "-";
   document.getElementById("profileLogin").textContent = student.login;
 
+  // Фильтрует предметы - показывает только те, на которые назначен текущий преподаватель
+  const mySubjects = subjects.filter(
+    (s) => s.teacherIds && s.teacherIds.includes(currentUser.id)
+  );
+
   // Заполняет предметы и оценки студента с выпадающими списками
   const profileSubjectsTable = document.getElementById("profileSubjectsTable");
   if (profileSubjectsTable) {
-    profileSubjectsTable.innerHTML = subjects
+    profileSubjectsTable.innerHTML = mySubjects
       .map((s) => {
         const gradeRecord = grades.find(
           (g) => g.studentId === student.id && g.subjectId === s.id
