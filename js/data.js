@@ -126,10 +126,18 @@ function initDatabase() {
   // Инициализирует массив групп студентов
   if (!localStorage.getItem("groups")) {
     const initialGroups = [
-      { id: 1, name: "ИТ-2023" },
-      { id: 2, name: "ЭК-2023" },
+      { id: 1, name: "ИТ-2023", subjects: [] },
+      { id: 2, name: "ЭК-2023", subjects: [] },
     ];
     localStorage.setItem("groups", JSON.stringify(initialGroups));
+  } else {
+    // Миграция: добавляет поле subjects к существующим группам
+    const groups = JSON.parse(localStorage.getItem("groups"));
+    const updated = groups.map(g => ({
+      ...g,
+      subjects: g.subjects || []
+    }));
+    localStorage.setItem("groups", JSON.stringify(updated));
   }
   
   // Инициализирует массив предметов с демо-предметом

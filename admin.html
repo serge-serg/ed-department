@@ -40,6 +40,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Название</th>
+                        <th>Предметов</th>
                         <th>Действия</th>
                     </tr>
                 </thead>
@@ -244,6 +245,33 @@
 
             <div class="btn-container">
                 <button class="btn" onclick="closeTeacherProfile()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля группы -->
+    <div id="groupProfileModal" class="modal">
+        <div class="modal-content" style="max-width: 700px">
+            <span class="close" onclick="closeGroupProfile()">&times;</span>
+            <h2 id="profileGroupName">Профиль группы</h2>
+
+            <div>
+                <div style="margin-bottom: 2rem">
+                    <h3>Назначение предметов</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Предмет</th>
+                                <th>Назначен</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profileGroupSubjectsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" onclick="closeGroupProfile()">Закрыть</button>
             </div>
         </div>
     </div>
