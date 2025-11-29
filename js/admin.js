@@ -420,7 +420,7 @@ function renderTeachers() {
  * Показывает таблицу всех предметов с чекбоксами для назначения
  * @param {number} teacherId - ID преподавателя
  */
-function openTeacherProfile(teacherId) {
+window.openTeacherProfile = function(teacherId) {
   const teacher = Teachers.find((t) => t.id === teacherId);
   if (!teacher) {
     showAlert("Преподаватель не найден", "error");
@@ -465,14 +465,14 @@ function openTeacherProfile(teacherId) {
 
   // Показывает модальное окно
   showModal("teacherProfileModal");
-}
+};
 
 /**
  * Закрывает профиль преподавателя
  */
-function closeTeacherProfile() {
+window.closeTeacherProfile = function() {
   closeModal("teacherProfileModal");
-}
+};
 
 /**
  * Обновляет назначение предмета преподавателю
@@ -481,7 +481,7 @@ function closeTeacherProfile() {
  * @param {number} subjectId - ID предмета
  * @param {boolean} isChecked - отмечен ли чекбокс
  */
-function updateTeacherSubject(teacherId, subjectId, isChecked) {
+window.updateTeacherSubject = function(teacherId, subjectId, isChecked) {
   const subjects = getSubjects();
   const subject = subjects.find((s) => s.id === subjectId);
 
@@ -509,7 +509,7 @@ function updateTeacherSubject(teacherId, subjectId, isChecked) {
 
   saveSubjects(subjects);
   renderSubjects(); // Обновляем таблицу предметов на главной странице
-}
+};
 
 /**
  * ===== УПРАВЛЕНИЕ ПРЕДМЕТАМИ =====
@@ -757,13 +757,3 @@ window.updateSubjectTeacher = function (subjectId, teacherId, isChecked) {
   saveSubjects(subjects);
   renderSubjects();
 };
-
-// Экспортирует функции для использования в HTML onclick атрибутах
-window.showTab = showTab;
-window.showModal = showModal;
-window.closeModal = closeModal;
-window.showAddStudentModal = showAddStudentModal;
-window.showAddSubjectModal = showAddSubjectModal;
-window.handleAddGroup = handleAddGroup;
-window.handleAddStudent = handleAddStudent;
-window.handleAddSubject = handleAddSubject;
