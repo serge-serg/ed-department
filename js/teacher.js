@@ -24,28 +24,71 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * Загружает и отображает таблицу всех студентов со своими группами
- * Имена студентов отображаются как кликабельные ссылки
+ * Загружает и отображает таблицы студентов, разделив на две категории:
+ * - со оценками по предметам преподавателя
+ * - без оценок по предметам преподавателя
  */
 function loadStudentsTable() {
   const users = getUsers();
   const groups = getGroups();
+  const subjects = getSubjects();
+  const grades = getGrades();
   const students = users.filter((u) => u.role === "student");
-  const tbody = document.getElementById("studentsTable");
 
-  if (!tbody) return;
+  // Получает предметы текущего преподавателя
+  const mySubjectIds = subjects
+    .filter((s) => s.teacherIds && s.teacherIds.includes(currentUser.id))
+    .map((s) => s.id);
 
-  tbody.innerHTML = students
-    .map((s) => {
-      const group = groups.find((g) => g.id == s.groupId);
-      return `
-        <tr>
-          <td><a href="#" onclick="openStudentProfile(${s.id}); return false;">${escapeHtml(s.name)}</a></td>
-          <td>${escapeHtml(group ? group.name : "-")}</td>
-        </tr>
-      `;
-    })
-    .join("");
+  // Разделяет студентов на две группы
+  const studentsWithGrades = [];
+  const studentsWithoutGrades = [];
+
+  students.forEach((student) => {
+    // Проверяет есть ли хотя бы одна оценка по предметам преподавателя
+    const hasGrade = grades.some(
+      (g) =>
+        g.studentId === student.id && mySubjectIds.includes(g.subjectId)
+    );
+
+    if (hasGrade) {
+      studentsWithGrades.push(student);
+    } else {
+      studentsWithoutGrades.push(student);
+    }
+  });
+
+  // Отображает студентов со оценками
+  const tbodyWithGrades = document.getElementById("studentsTableWithGrades");
+  if (tbodyWithGrades) {
+    tbodyWithGrades.innerHTML = studentsWithGrades
+      .map((s) => {
+        const group = groups.find((g) => g.id == s.groupId);
+        return `
+          <tr>
+            <td><a href="#" onclick="openStudentProfile(${s.id}); return false;">${escapeHtml(s.name)}</a></td>
+            <td>${escapeHtml(group ? group.name : "-")}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // Отображает студентов без оценок
+  const tbodyWithoutGrades = document.getElementById("studentsTableWithoutGrades");
+  if (tbodyWithoutGrades) {
+    tbodyWithoutGrades.innerHTML = studentsWithoutGrades
+      .map((s) => {
+        const group = groups.find((g) => g.id == s.groupId);
+        return `
+          <tr>
+            <td><a href="#" onclick="openStudentProfile(${s.id}); return false;">${escapeHtml(s.name)}</a></td>
+            <td>${escapeHtml(group ? group.name : "-")}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
 }
 
 /**
@@ -199,6 +242,36 @@ function deleteStudent() {
   closeStudentProfile();
   loadStudentsTable();
   showAlert("Студент удален", "success");
+}
+
+/**
+ * Переключает между табами студентов
+ * @param {string} tabName - имя таба ('withGrades' или 'withoutGrades')
+ */
+function showStudentsTab(tabName) {
+  // Скрывает все табы
+  const tabs = document.querySelectorAll(".tab-content");
+  tabs.forEach((tab) => {
+    tab.style.display = "none";
+  });
+
+  // Показывает выбранный таб
+  const selectedTab = document.getElementById(tabName);
+  if (selectedTab) {
+    selectedTab.style.display = "block";
+  }
+
+  // Обновляет активный навигационный элемент
+  const navItems = document.querySelectorAll(".dashboard-nav a");
+  navItems.forEach((item) => {
+    item.classList.remove("active");
+  });
+
+  const activeNavId = "nav-" + tabName;
+  const activeNav = document.getElementById(activeNavId);
+  if (activeNav) {
+    activeNav.classList.add("active");
+  }
 }
 
 /**

@@ -22,11 +22,13 @@
     <div class="container">
       <div class="dashboard-nav">
         <ul>
-          <li><a href="#" class="active">Список студентов</a></li>
+          <li><a href="#" onclick="showStudentsTab('withGrades'); return false;" id="nav-withGrades" class="active">Со оценками</a></li>
+          <li><a href="#" onclick="showStudentsTab('withoutGrades'); return false;" id="nav-withoutGrades">Без оценок</a></li>
         </ul>
       </div>
 
-      <div class="tab-content" style="display: block">
+      <!-- Таб со студентами с оценками -->
+      <div id="withGrades" class="tab-content" style="display: block">
         <table class="table">
           <thead>
             <tr>
@@ -34,7 +36,20 @@
               <th>Группа</th>
             </tr>
           </thead>
-          <tbody id="studentsTable"></tbody>
+          <tbody id="studentsTableWithGrades"></tbody>
+        </table>
+      </div>
+
+      <!-- Таб со студентами без оценок -->
+      <div id="withoutGrades" class="tab-content" style="display: none">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Студент</th>
+              <th>Группа</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableWithoutGrades"></tbody>
         </table>
       </div>
     </div>
